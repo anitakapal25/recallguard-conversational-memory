@@ -55,9 +55,17 @@ def test_groq_output_bounded_and_system_separate():
     transport = Transport({"choices":[{"message":{"content":"Hello"}}]})
     assert GroqLLM("secret",transport).generate("data") == "Hello"
     payload = transport.calls[0][1]["json"]
-    assert payload["max_completion_tokens"] == 128
+    assert payload["max_completion_tokens"] == 512
+    assert payload["reasoning_effort"] == "low"
     assert payload["messages"][0]["role"] == "system"
     assert transport.calls[0][1]["timeout"] == 30
+
+
+@pytest.mark.parametrize("content", ["", "   ", None])
+def test_groq_empty_completion_is_failure(content):
+    transport = Transport({"choices":[{"message":{"content":content}}]})
+    with pytest.raises(RuntimeError):
+        GroqLLM("secret",transport).generate("data")
 
 
 def test_limits_owner_separation_and_window_recovery():

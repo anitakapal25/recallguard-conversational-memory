@@ -15,6 +15,8 @@ Do not run docker compose down -v unless you intend to delete stored data.
 ## Public demo — live, chat verified 2026-09-27
 URL: https://recallguard-core.onrender.com
 
+Before presenting, open `/health` a minute early: the free Render instance sleeps when idle and the first request can take up to a minute.
+
 Groq returned HTTP 404 with the previous `llama-3.1-8b-instant` configuration. The current Groq catalog lists that model as enterprise-only. Changing Render's `GROQ_MODEL` to `openai/gpt-oss-20b` restored generation. The initial successful configuration deployment was `dep-dasf65vpn0mc73857fcg` on application commit `e52451a`.
 
 Live browser verification (memory saving unchecked):
