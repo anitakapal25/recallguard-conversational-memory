@@ -8,3 +8,4 @@ ollama==0.6.2
 waitress==3.0.2
 python-dotenv==1.2.2
 requests==2.34.2
+mcp==2.4.1

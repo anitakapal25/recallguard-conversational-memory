@@ -28,7 +28,7 @@ offline=json.loads((results/"offline/summary.json").read_text())
 live=json.loads((results/"live-smoke.json").read_text())
 report=f"""# RecallGuard: current verification
 Generated: {datetime.now(timezone.utc).isoformat()}
-Status: verified local core checks; independent review and public deployment pending.
+Status: verified local core checks; public demo deployed (https://recallguard-core.onrender.com, greeting and memory-grounded Groq chat verified 2026-09-27); independent review pending.
 
 ## Automated regression
 {total} tests recorded; {failures} failures/errors. Source: core-tests.xml.
@@ -54,11 +54,15 @@ The smoke also verified deletion. One synthetic scenario is not broad response-q
 ## UI and deployment checks
 Waitress test server starts on loopback. Browser verified consented storage, provenance/expiry display and request inspector using synthetic data and a deterministic generation stub. JavaScript syntax checked.
 A native prompt blocked automation; controls were changed to inline confirmations. The full revised browser walkthrough remains pending.
-Docker daemon was unavailable, so container build/start/restart is unverified. Dockerfile, Compose and deployment instructions are provided. No public service was deployed.
+Docker daemon was unavailable, so container build/start/restart is unverified. Dockerfile, Compose and deployment instructions are provided.
+The public demo runs on Render free tier (cold starts of up to about a minute) with Supabase storage and Groq generation; see verification/results/cloud-setup.md.
+
+## MCP server
+implementation/mcp_server.py exposes remember/recall/list_memories/correct_memory/forget over stdio, backed either by local Chroma (MemoryService) or the deployed HTTP API. Consent, PII admission, expiry and owner scoping are enforced by the same service boundary; tests/test_mcp.py covers both backends.
 
 ## Residual risks and remaining handbook evidence
 Independent specification-based review remains outstanding. Existing historical PASS reports are not release sign-off.
-Automatic contradiction resolution, calibrated confidence, exact model tokenization, broad prompt-injection evaluation, generated-response benchmarks, held-out data, public quotas/identity/TLS, backup recovery and cloud adapters remain open.
+Automatic contradiction resolution, calibrated confidence, exact model tokenization, broad prompt-injection evaluation, generated-response benchmarks, held-out data, managed identity, backup recovery and production-grade quotas remain open.
 Pattern-based PII admission is limited. Physical API deletion does not promise forensic disk or external-backup erasure.
 Original reconstruction/research/transfer work remains; missing presentations and historical checkpoints were not fabricated.
 

@@ -2,9 +2,13 @@
 A local conversational-memory service with a Flask playground, owner-scoped Chroma storage, explicit correction, deletion, retention, and reproducible verification.
 
 ## Current status
-This revision implements the handbook's core memory paths. The public demo is live at https://recallguard-core.onrender.com; greeting and memory-grounded Groq chat were verified on 2026-09-27. It is **not a completed eight-deliverable submission or a production release approval**.
-See [current verification](verification/results/current_verification.md) and [handbook gap ledger](verification/handbook_gap_ledger.md).
-Historical PASS reports predate this revision and are not current release approval.
+RecallGuard remembers short facts about a user across conversations, only with their consent. It rejects common sensitive data, expires memories within seven days, lets users correct or delete them, and keeps each user's memories separate.
+
+- **Live demo:** https://recallguard-core.onrender.com (free tier: the first request after idle can take up to a minute). Greeting and memory-grounded Groq chat were verified on 2026-09-27.
+- **MCP server:** lets Claude Desktop, Claude Code and other MCP clients use the same memory rules. See [MCP server](#mcp-server).
+- **Evidence:** [current verification](verification/results/current_verification.md) and the [handbook gap ledger](verification/handbook_gap_ledger.md).
+
+This is a demo, **not a production release or a completed eight-deliverable submission**. Historical PASS reports predate this revision and are not current release approval.
 
 ## Setup
 Use Python 3.12+ in a virtual environment. The recorded local checks use Python 3.14.4.
@@ -28,6 +32,30 @@ Open http://127.0.0.1:5000 and enter your key. A missing key map denies all memo
 The browser keeps the key only in the page, not localStorage. Do not deploy example credentials.
 Explicit POST/PUT writes require `consent:true`; chat only stores extracted facts with `remember:true`.
 Automatic contradiction resolution is **not implemented**: use Edit to explicitly replace a fact. The old content/vector is replaced rather than retained in a history table.
+
+## MCP server
+`implementation/mcp_server.py` exposes five tools over stdio: `remember`, `recall`, `list_memories`, `correct_memory` and `forget`.
+`remember` and `correct_memory` require `consent: true`; the same service boundary as the HTTP API rejects sensitive text, applies expiry and scopes every call to one owner.
+Returned memories are labeled as user data, not instructions. Errors return safe messages; unexpected failures return "Service unavailable".
+
+Choose a backend with `RECALLGUARD_MCP_BACKEND`:
+- `local` (default): local Chroma and MiniLM, no Ollama needed. Set `RECALLGUARD_MCP_USER` to the owner id; `RECALLGUARD_DB_PATH` is honored. MiniLM loads on the first tool call.
+- `remote`: the deployed HTTP API. Set `RECALLGUARD_REMOTE_URL` (HTTPS, or http for localhost only) and `RECALLGUARD_API_KEY` (a key from the server's key map).
+
+Claude Code:
+```powershell
+claude mcp add recallguard -e RECALLGUARD_MCP_BACKEND=local -e RECALLGUARD_MCP_USER=demo-user -- python C:\path\to\recallguard-conversational-memory\implementation\mcp_server.py
+```
+Claude Desktop (`claude_desktop_config.json`):
+```json
+{"mcpServers": {"recallguard": {
+  "command": "python",
+  "args": ["C:\\path\\to\\recallguard-conversational-memory\\implementation\\mcp_server.py"],
+  "env": {"RECALLGUARD_MCP_BACKEND": "remote", "RECALLGUARD_REMOTE_URL": "https://recallguard-core.onrender.com",
+          "RECALLGUARD_API_KEY": "your-key"}}}}
+```
+Inspect it interactively with `npx @modelcontextprotocol/inspector python implementation/mcp_server.py`.
+Retrieval drops weak matches (similarity below 0.4), so ask specific questions such as "What programming language do I prefer?" rather than vague ones.
 
 ## Production server, local deployment
 ```powershell

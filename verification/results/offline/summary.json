@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-26T04:46:56.783478+00:00",
+  "generated_at": "2026-12-25T06:33:21.480792+00:00",
   "python": "3.14.4",
   "chromadb": "1.5.9",
   "encoder": "sha256-word-buckets-256 (lexical test double)",
