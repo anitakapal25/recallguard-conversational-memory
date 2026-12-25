@@ -81,7 +81,7 @@ def test_consent_required(backends, consent):
     assert [m["text"] for m in alice.list()] == ["I prefer tea"]
 
 
-@pytest.mark.parametrize("text", ["Call me on 9876543210", "My password is hunter2"])
+@pytest.mark.parametrize("text", ["Call me on +91 98765 43210", "My password is hunter2"])
 def test_sensitive_text_refused(backends, text):
     alice, _ = backends
     with pytest.raises(ValueError, match="sensitive"):

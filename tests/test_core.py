@@ -59,6 +59,8 @@ def test_reflection_idempotent_and_scoped(store, encoder):
 
 @pytest.mark.parametrize("text", [
     "Email me at person@example.org", "My phone is 9876543210",
+    "Call me on +91 98765 43210", "WhatsApp +91-98765-43210.", "Reach me at 098765 43210",
+    "Office (022) 2345-6789", "My US number is +1 (415) 555-0100", "number: 987.654.3210",
     "My card is 4111 1111 1111 1111", "My PAN is ABCDE1234F",
     "My Aadhaar is 1234 5678 9012", "My password is secret-value",
     "My verification code is 284019", "api_key=private-token",
@@ -73,7 +75,9 @@ def test_sensitive_content_rejected_before_encoding(service, text):
     assert service.store.collection.count() == 0
 
 
-@pytest.mark.parametrize("text", ["I prefer coffee", "I have 2 cats", "I am learning Python"])
+@pytest.mark.parametrize("text", ["I prefer coffee", "I have 2 cats", "I am learning Python",
+    "I am learning Python 3.14.4", "My birthday is 2026-12-25", "I ran 5 km in 30 minutes",
+    "I earn 1,50,000 per year", "I worked there from 2019 to 2024", "Meeting at 10:30 on 25/12/2026"])
 def test_normal_facts_accepted(service, text):
     assert service.add("alice", text)["status"] == "stored"
 
@@ -156,3 +160,9 @@ def test_benchmark_long_context_fixture_is_actually_long():
     case = next(c for c in cases if c["id"] == "bounded-context")
     assert all(len(row[2]) > 1000 for row in case["memories"][:2])
     assert case["memories"][0][2] != case["memories"][1][2]
+
+
+def test_phone_masking_keeps_surrounding_text():
+    from pii_filter import PIIFilter
+    assert PIIFilter().mask("Call +91 98765 43210 or 022-2345-6789 today.") == "Call [PHONE] or [PHONE] today."
+

@@ -1,9 +1,9 @@
 # RecallGuard: current verification
-Generated: 2026-12-25T06:33:33.503201+00:00
+Generated: 2026-12-25T06:35:45.322725+00:00
 Status: verified local core checks; public demo deployed (https://recallguard-core.onrender.com, greeting and memory-grounded Groq chat verified 2026-09-27); independent review pending.
 
 ## Automated regression
-97 tests recorded; 0 failures/errors. Source: core-tests.xml.
+110 tests recorded; 0 failures/errors. Source: core-tests.xml.
 Coverage: object ownership, actual deletion, correction/provenance, expiry boundary, privacy positive/negative cases, consent, context budget, malformed API inputs, persistence, dependency failures and contract mutation.
 The reusable verifier passes 7 checks and its tests detect deliberately broken isolation, confidence and deletion implementations.
 
